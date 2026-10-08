@@ -18,9 +18,8 @@ import {
 const NAV_ITEMS = {
   Student: [
     { label: 'Dashboard', icon: LayoutDashboard, tab: 'dashboard' },
-    { label: 'Finance', icon: CreditCard, tab: 'finance' },
+    { label: 'Course Details', icon: BookOpen, tab: 'course' },
     { label: 'Documents', icon: FileText, tab: 'documents' },
-    { label: 'Calendar', icon: CalendarDays, tab: 'calendar' },
   ],
   Admin: [
     { label: 'Dashboard', icon: LayoutDashboard, tab: 'dashboard' },

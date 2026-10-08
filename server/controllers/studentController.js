@@ -10,11 +10,12 @@ exports.getStudentProfile = async (req, res) => {
                 a.id AS application_id,
                 a.surname, a.other_names, a.email, a.phone, a.address,
                 a.admission_status, a.payment_status, a.payment_ref,
-                a.course_fee, a.instructor_remarks, a.submitted_at,
+                a.course_fee, a.instructor_remarks, a.submitted_at, a.reviewed_at,
                 a.passport_url, a.certificate_url,
                 c.id AS course_id, c.title AS course_name, c.slug AS course_slug,
-                c.duration AS course_duration, c.course_description,
-                c.outline AS course_outline, c.form_fee
+                c.category AS course_category, c.duration AS course_duration,
+                c.course_description, c.outline AS course_outline,
+                c.form_fee, c.course_fee AS course_catalog_fee
             FROM student_users s
             JOIN applications a ON s.application_id = a.id
             JOIN courses c ON a.course_id = c.id
