@@ -44,12 +44,6 @@ function PublicFooter() {
             <p className="text-xl font-black tracking-tight text-slate-900">AEROCONSULT LTD.</p>
           </div>
 
-          <p className="text-sm leading-relaxed text-slate-600">
-            <strong className="text-slate-800">Aeroconsult Ltd.</strong> — Aviation Training Centre &amp; Technical Consultancy<br />
-            29 Adeniyi Jones Avenue, Ikeja, Lagos, Nigeria<br />
-            Services: Cabin Crew Training, Flight Dispatcher Training, Aircraft Maintenance Licence Preparatory Course (AMLPC), Aviation Management Courses &amp; Technical Consultancy.
-          </p>
-
           <div className="flex items-start gap-2 text-sm leading-relaxed text-slate-600">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#2095D3]" />
             <span><a href="https://www.google.com/maps/search/?api=1&query=29+Adeniyi+Jones+Avenue,+Off+Oba+Akran+Avenue,+Ikeja,+Lagos" target="_blank" rel="noreferrer" className="hover:text-[#2095D3]">29 Adeniyi Jones Avenue,<br />Off Oba Akran Avenue,<br />Ikeja, Lagos.</a><br /><a href="https://maps.apple.com/?q=29+Adeniyi+Jones+Avenue,+Ikeja,+Lagos" target="_blank" rel="noreferrer" className="text-xs text-slate-500 hover:text-[#2095D3]">Open in Apple Maps</a></span>
