@@ -2,9 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Compass,
-  GraduationCap,
   Lightbulb,
-  Medal,
   Mouse,
   ShieldCheck,
   Target,
@@ -35,19 +33,9 @@ const CORE_IDENTITY = [
 
 const OFFERINGS = [
   {
-    title: 'NCAA Approved Training',
-    icon: GraduationCap,
-    text: 'We offer certified training for Flight Dispatchers/Flight Operations Officers, Cabin Crew, and Aircraft Maintenance License Preparatory courses.',
-  },
-  {
     title: 'Technical Type Training',
     icon: Wrench,
     text: 'Specializing in maintenance initial and refresher courses for various aircraft, including the B737 (Classic & NG), Bombardier CRJ-700/900/1000, DHC 8 (Q-400), and ERJ-135/145/Legacy 600/650.',
-  },
-  {
-    title: 'Professional Development',
-    icon: Medal,
-    text: 'A vast catalog of courses covering Quality Management Systems (QMS), Safety Management Systems (SMS), Airworthiness, Airline Management, and Human Factors.',
   },
   {
     title: 'Bespoke Solutions',
@@ -242,7 +230,7 @@ function AboutPage() {
           <div className="mb-8 grid gap-5 rounded-2xl border border-slate-100 bg-slate-50 p-6 sm:p-8 lg:grid-cols-2">
             <article>
               <h3 className="text-lg font-black text-brand-deep">Aviation Training Programmes</h3>
-              <p className="mt-2 text-sm leading-7 text-slate-600">We deliver structured courses designed to build practical aviation skills and support career growth, including Cabin Crew Initial Training, Cabin Crew Conversion and Refresher Training, Flight Dispatcher / Flight Operations Officer Basic, the Aircraft Maintenance Licence Preparatory Course (AMLPC), and Aviation Management and Professional Development Courses.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-600">As an NCAA Approved Training Organisation, we offer career-focused programmes in cabin crew, flight dispatch, aircraft maintenance, aviation management, and professional development.</p>
               <a href="/courses" className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-[#2095D3] hover:text-[#1A7BB1]">View our Courses <ArrowRight className="h-4 w-4" /></a>
             </article>
             <article>
