@@ -165,7 +165,7 @@ function AboutPage() {
               </span>
             </h1>
             <p className="max-w-2xl text-base font-light leading-relaxed tracking-wide text-white/90 sm:text-lg md:text-xl lg:text-2xl">
-              Explore our story, our core identity, what we offer and the amazing team that makes us who we are. Aeroconsult is an aviation training and consultancy company in Lagos serving aviation and allied industries.
+              Explore our story, our core identity, and the people behind Aeroconsult Ltd., an aviation training and technical consultancy company in Ikeja, Lagos, Nigeria.
             </p>
           </div>
 
@@ -184,10 +184,17 @@ function AboutPage() {
         <RevealSection className="mx-auto grid max-w-7xl items-center gap-20 lg:grid-cols-2">
           <div className="space-y-8">
             <h2 className="font-display text-4xl font-black leading-tight text-brand-deep md:text-5xl">
-              Built on Aviation Excellence Since 1993
+              Who We Are
             </h2>
             <p className="text-lg font-light leading-relaxed text-slate-600">
-              Incorporated on October 21, 1993, Aeroconsult Ltd. is a premier specialist aviation technical consultancy and training firm based in Nigeria. As a Company Limited by Shares, we have established ourselves as a leader in providing comprehensive solutions to the aviation and allied industries, including specialized services for Oil & Gas organizations.
+              Aeroconsult Ltd. is an aviation training and technical consultancy company based in Ikeja, Lagos, Nigeria. We provide specialist consulting services in aviation operations, engineering, and management, alongside structured training programmes for aspiring aviation professionals and industry personnel.
+            </p>
+            <h3 className="text-xl font-black text-brand-deep">Our Story &amp; Background</h3>
+            <p className="text-lg font-light leading-relaxed text-slate-600">
+              Operating from 29 Adeniyi Jones Avenue, Ikeja, Lagos, Aeroconsult Ltd. supports the Nigerian and regional aviation industry by combining practical technical consultancy with career-focused training. We work with students preparing to enter the industry, as well as airlines, aviation organisations, and allied businesses seeking reliable operational, engineering, and management expertise.
+            </p>
+            <p className="text-sm leading-relaxed text-slate-500">
+              Incorporated on October 21, 1993, Aeroconsult Ltd. is an NCAA Approved Training Organisation (ATO), Approval No: ATO/AA/002, and ISO 9001:2015 certified.
             </p>
             <div className="border-l-8 border-brand-primary bg-slate-50 p-5 shadow-sm sm:p-8">
               <p className="text-base font-semibold italic text-brand-deep sm:text-xl">
@@ -230,6 +237,19 @@ function AboutPage() {
           <div className="mb-10 sm:mb-14">
             <h2 className="mb-4 text-2xl font-black text-brand-deep sm:text-4xl">What We Offer</h2>
             <div className="h-1 w-24 bg-brand-primary" />
+          </div>
+
+          <div className="mb-8 grid gap-5 rounded-2xl border border-slate-100 bg-slate-50 p-6 sm:p-8 lg:grid-cols-2">
+            <article>
+              <h3 className="text-lg font-black text-brand-deep">Aviation Training Programmes</h3>
+              <p className="mt-2 text-sm leading-7 text-slate-600">We deliver structured courses designed to build practical aviation skills and support career growth, including Cabin Crew Initial Training, Cabin Crew Conversion and Refresher Training, Flight Dispatcher / Flight Operations Officer Basic, the Aircraft Maintenance Licence Preparatory Course (AMLPC), and Aviation Management and Professional Development Courses.</p>
+              <a href="/courses" className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-[#2095D3] hover:text-[#1A7BB1]">View our Courses <ArrowRight className="h-4 w-4" /></a>
+            </article>
+            <article>
+              <h3 className="text-lg font-black text-brand-deep">Aviation Technical Consultancy</h3>
+              <p className="mt-2 text-sm leading-7 text-slate-600">We advise aviation and allied organisations across operations, engineering, and management, helping clients improve operational standards, technical readiness, and overall performance.</p>
+              <button type="button" onClick={() => window.dispatchEvent(new Event('open_support_chat'))} className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-[#2095D3] hover:text-[#1A7BB1]">Contact Us to discuss your consultancy needs <ArrowRight className="h-4 w-4" /></button>
+            </article>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 sm:gap-6">

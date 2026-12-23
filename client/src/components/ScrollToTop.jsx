@@ -9,7 +9,7 @@ const courses = Array.isArray(coursesData?.courses) ? coursesData.courses : [];
 
 const routeMeta = {
   '/': {
-    title: 'Aeroconsult Aviation School & Consultancy | Aeroconsult Ltd.',
+    title: 'Aeroconsult Ltd. | Aviation Training Centre in Ikeja, Lagos, Nigeria',
     description:
       'Aeroconsult Ltd. is a leading aviation training and technical consultancy firm in Lagos, Nigeria. Explore cabin crew training, flight dispatcher training, aviation safety training, and aircraft maintenance training.',
     keywords:
