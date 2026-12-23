@@ -5,6 +5,34 @@ import coursesData from '../data/courses.json';
 const SITE_NAME = 'Aeroconsult Ltd.';
 const SITE_URL = import.meta.env.VITE_SITE_URL || 'https://www.aeroconsultaviation.com';
 const DEFAULT_IMAGE = `${SITE_URL}/aeroconsult_logo.jpg`;
+const BUSINESS_SCHEMA = {
+  '@type': 'LocalBusiness',
+  '@id': `${SITE_URL}/#business`,
+  name: 'Aeroconsult Ltd.',
+  alternateName: 'Aeroconsult Aviation Training Centre',
+  url: SITE_URL,
+  logo: DEFAULT_IMAGE,
+  image: DEFAULT_IMAGE,
+  description: 'Aeroconsult Ltd. is an aviation training centre and technical consultancy based at 29 Adeniyi Jones Avenue, Ikeja, Lagos, Nigeria. Services include aviation training, cabin crew training, flight dispatcher training, aircraft maintenance licence preparation, aviation management courses, and technical consultancy in operations, engineering, and management.',
+  telephone: '+2348033457500',
+  email: 'aeroconsulttraining@yahoo.com',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: '29 Adeniyi Jones Avenue',
+    addressLocality: 'Ikeja',
+    addressRegion: 'Lagos',
+    addressCountry: 'NG',
+  },
+  areaServed: ['Nigeria', 'West Africa'],
+  knowsAbout: [
+    'Cabin Crew Initial Training',
+    'Cabin Crew Conversion and Refresher Training',
+    'Flight Dispatcher / Flight Operations Officer Basic',
+    'Aircraft Maintenance Licence Preparatory Course (AMLPC)',
+    'Aviation Management and Professional Development',
+    'Aviation operations, engineering, and management consultancy',
+  ],
+};
 const courses = Array.isArray(coursesData?.courses) ? coursesData.courses : [];
 
 const routeMeta = {
@@ -221,34 +249,24 @@ function ScrollToTop() {
     setLink('link[rel="shortcut icon"]', { rel: 'shortcut icon', href: '/aeroconsult_logo.jpg' });
     setLink('link[rel="apple-touch-icon"]', { rel: 'apple-touch-icon', href: '/aeroconsult_logo.jpg' });
 
-    const structuredData = pathname === '/'
-      ? [
-          {
-            '@context': 'https://schema.org',
-            '@type': 'Organization',
-            name: SITE_NAME,
-            url: SITE_URL,
-            logo: DEFAULT_IMAGE,
-            description: meta.description,
-          },
-          {
-            '@context': 'https://schema.org',
-            '@type': 'WebSite',
-            name: SITE_NAME,
-            url: SITE_URL,
-            description: meta.description,
-          },
-        ]
-      : pathname.startsWith('/courses/')
-        ? meta.structuredData
-        : {
-            '@context': 'https://schema.org',
-            '@type': 'Organization',
-            name: SITE_NAME,
-            url: SITE_URL,
-            logo: DEFAULT_IMAGE,
-            description: meta.description,
-          };
+    const pageSchema = pathname.startsWith('/courses/') && meta.structuredData
+      ? { ...meta.structuredData, '@id': `${pageUrl}#course` }
+      : null;
+    const structuredData = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        BUSINESS_SCHEMA,
+        ...(pathname === '/' ? [{
+          '@type': 'WebSite',
+          '@id': `${SITE_URL}/#website`,
+          name: SITE_NAME,
+          url: SITE_URL,
+          description: meta.description,
+          publisher: { '@id': BUSINESS_SCHEMA['@id'] },
+        }] : []),
+        ...(pageSchema ? [pageSchema] : []),
+      ],
+    };
 
     setStructuredData(structuredData);
   }, [pathname]);

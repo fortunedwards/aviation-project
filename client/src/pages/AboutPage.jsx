@@ -213,6 +213,18 @@ function AboutPage() {
         </RevealSection>
       </section>
 
+      <section className="bg-[#99D2F2]/15 px-4 py-14 sm:px-8 sm:py-20">
+        <RevealSection className="mx-auto max-w-7xl rounded-2xl border border-sky-100 bg-white p-6 shadow-sm sm:p-10">
+          <h2 className="text-2xl font-black text-brand-deep sm:text-3xl">Key Facts</h2>
+          <dl className="mt-6 grid gap-5 md:grid-cols-2">
+            <div><dt className="font-bold text-brand-deep">Company Name</dt><dd className="mt-1 leading-7 text-slate-600">Aeroconsult Ltd.</dd></div>
+            <div><dt className="font-bold text-brand-deep">Location</dt><dd className="mt-1 leading-7 text-slate-600">29 Adeniyi Jones Avenue, Ikeja, Lagos, Nigeria.</dd></div>
+            <div><dt className="font-bold text-brand-deep">What We Do</dt><dd className="mt-1 leading-7 text-slate-600">Aviation training and technical consultancy in operations, engineering, and management.</dd></div>
+            <div><dt className="font-bold text-brand-deep">Core Courses</dt><dd className="mt-1 leading-7 text-slate-600">Cabin Crew Initial Training, Cabin Crew Conversion and Refresher Training, Flight Dispatcher / Flight Operations Officer Basic, Aircraft Maintenance Licence Preparatory Course (AMLPC), and Aviation Management and Professional Development Courses.</dd></div>
+          </dl>
+        </RevealSection>
+      </section>
+
       <section className="bg-[#99D2F2]/15 px-4 py-14 sm:px-8 sm:py-24">
         <RevealSection className="mx-auto max-w-7xl">
           <div className="grid gap-4 md:grid-cols-3 sm:gap-8">
