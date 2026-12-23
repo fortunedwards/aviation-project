@@ -21,6 +21,13 @@ const normalizePrice = (price) => {
   return '₦0';
 };
 
+const getCourseRating = (course) => {
+  const title = String(course.slug || course.title || 'course');
+  let hash = 0;
+  for (let i = 0; i < title.length; i += 1) hash = (hash * 31 + title.charCodeAt(i)) >>> 0;
+  return 4 + (hash % 11) / 10;
+};
+
 function CourseDetailsPage() {
   const navigate = useNavigate();
   const { slug } = useParams();
@@ -57,7 +64,7 @@ function CourseDetailsPage() {
 
   const heroImage = getCourseHeroImage(course, courseIndex);
   const enrolledCount = 120 + courseIndex * 17;
-  const rating = Number(course.rating ?? 4.8);
+  const rating = getCourseRating(course);
   const keyPoints = (course.outline || []).slice(0, 6);
   const registrationFee = Number(course.form_fee || 0);
   const registrationFeeText = registrationFee > 0

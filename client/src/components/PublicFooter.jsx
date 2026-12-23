@@ -44,24 +44,24 @@ function PublicFooter() {
             <p className="text-xl font-black tracking-tight text-slate-900">AEROCONSULT LTD.</p>
           </div>
 
-          <p className="flex items-start gap-2 text-sm leading-relaxed text-slate-600">
+          <div className="flex items-start gap-2 text-sm leading-relaxed text-slate-600">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#2095D3]" />
-            29 Adeniyi Jones Avenue, <br /> Off Oba Akran Avenue, <br /> Ikeja, Lagos.
-          </p>
+            <span><a href="https://www.google.com/maps/search/?api=1&query=29+Adeniyi+Jones+Avenue,+Off+Oba+Akran+Avenue,+Ikeja,+Lagos" target="_blank" rel="noreferrer" className="hover:text-[#2095D3]">29 Adeniyi Jones Avenue,<br />Off Oba Akran Avenue,<br />Ikeja, Lagos.</a><br /><a href="https://maps.apple.com/?q=29+Adeniyi+Jones+Avenue,+Ikeja,+Lagos" target="_blank" rel="noreferrer" className="text-xs text-slate-500 hover:text-[#2095D3]">Open in Apple Maps</a></span>
+          </div>
 
-          <p className="flex items-start gap-2 text-sm leading-relaxed text-slate-600">
+          <div className="flex items-start gap-2 text-sm leading-relaxed text-slate-600">
             <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#2095D3]" />
-            +234 803 345 7500 <br /> +234 803 462 5878 <br /> +234 812 095 1018
-          </p>
+            <div><a href="tel:+2348033457500" className="hover:text-[#2095D3]">+234 803 345 7500</a><br /><a href="tel:+2348034625878" className="hover:text-[#2095D3]">+234 803 462 5878</a><br /><a href="tel:+2348120951018" className="hover:text-[#2095D3]">+234 812 095 1018</a><br /><a href="https://wa.me/2348108050234" target="_blank" rel="noreferrer" className="hover:text-[#2095D3]">+234 810 805 0234 (WhatsApp)</a></div>
+          </div>
 
-          <p className="flex items-start gap-2 text-sm leading-relaxed text-slate-600">
+          <div className="flex items-start gap-2 text-sm leading-relaxed text-slate-600">
             <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#2095D3]" />
-            aeroconsulttraining@yahoo.com
-          </p>
+            <a href="mailto:aeroconsulttraining@yahoo.com" className="hover:text-[#2095D3]">aeroconsulttraining@yahoo.com</a>
+          </div>
         </div>
 
         <div className="flex flex-col gap-3">
-          <h4 className="mb-2 text-xs font-bold uppercase tracking-widest text-brand-deep">Quck Links</h4>
+          <h4 className="mb-2 text-xs font-bold uppercase tracking-widest text-brand-deep">Quick Links</h4>
           {quickLinks.map((item) => (
             <Link
               key={item.to}

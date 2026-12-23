@@ -9,6 +9,13 @@ import api from '../lib/api';
 
 const PAGE_SIZE = 9;
 
+const getCourseRating = (course) => {
+  const title = String(course.slug || course.title || 'course');
+  let hash = 0;
+  for (let i = 0; i < title.length; i += 1) hash = (hash * 31 + title.charCodeAt(i)) >>> 0;
+  return 4 + (hash % 11) / 10;
+};
+
 const normalizeCategory = (course) =>
   course.category || course.track || course.program_type || 'General';
 
@@ -88,6 +95,14 @@ function CoursesPage() {
   const visibleCourses = useMemo(() => {
     return filteredCourses.slice(0, visibleCount);
   }, [filteredCourses, visibleCount]);
+
+  const suggestions = useMemo(() => {
+    const query = queryInput.trim().toLowerCase();
+    if (!query) return [];
+    return courses
+      .filter((course) => String(course.title || '').toLowerCase().includes(query))
+      .slice(0, 8);
+  }, [courses, queryInput]);
 
   const updateUrlState = (nextCategory, nextQuery, nextVisibleCount) => {
     const params = new URLSearchParams();
@@ -175,6 +190,7 @@ function CoursesPage() {
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70" />
               <input
+                list="course-search-suggestions"
                 value={queryInput}
                 onChange={(e) => setQueryInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
@@ -182,6 +198,9 @@ function CoursesPage() {
                 placeholder="Search training programs"
                 className="w-full rounded-xl border border-white/15 bg-white/10 py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-white/60 outline-none sm:py-3"
               />
+              <datalist id="course-search-suggestions">
+                {suggestions.map((course) => <option key={course.slug || course.title} value={course.title} />)}
+              </datalist>
             </div>
 
             <button
@@ -215,7 +234,7 @@ function CoursesPage() {
             <>
               <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
                 {visibleCourses.map((course, index) => {
-                  const rating = Number(course.rating ?? 4.8);
+                  const rating = getCourseRating(course);
                   const price = normalizePrice(course);
                   const duration = normalizeDuration(course);
                   const courseIndex = courses.findIndex((item) => item.slug === course.slug);
