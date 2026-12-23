@@ -1,84 +1,59 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Gift, Sparkles, X } from 'lucide-react';
+import { Bell, Gift, TreePine } from 'lucide-react';
 
 const isHolidaySeason = (date) =>
   (date.getMonth() === 11 && date.getDate() >= 1) ||
   (date.getMonth() === 0 && date.getDate() <= 6);
 
-const getSeasonKey = (date) =>
-  `aeroconsult-holiday-greeting-${date.getMonth() === 0 ? date.getFullYear() - 1 : date.getFullYear()}`;
-
 function SeasonalCelebration() {
-  const snowflakes = useMemo(() => Array.from({ length: 22 }, (_, index) => ({
+  const fallingDecorations = useMemo(() => Array.from({ length: 34 }, (_, index) => ({
     id: index,
     left: `${(index * 43 + 9) % 100}%`,
     delay: `${(index * 1.7) % 13}s`,
-    duration: `${13 + ((index * 7) % 12)}s`,
-    size: `${8 + ((index * 3) % 8)}px`,
-    opacity: 0.25 + ((index * 11) % 35) / 100,
+    duration: `${12 + ((index * 7) % 13)}s`,
+    size: `${12 + ((index * 5) % 15)}px`,
+    opacity: 0.68 + ((index * 7) % 30) / 100,
+    type: index % 6 === 0 ? 'tree' : index % 6 === 1 ? 'bell' : index % 6 === 2 ? 'hat' : index % 6 === 3 ? 'gift' : 'snow',
   })), []);
   const [active, setActive] = useState(false);
-  const [greetingOpen, setGreetingOpen] = useState(false);
 
   useEffect(() => {
     const today = new Date();
     if (!isHolidaySeason(today)) return;
 
     setActive(true);
-    try {
-      setGreetingOpen(window.localStorage.getItem(getSeasonKey(today)) !== 'dismissed');
-    } catch {
-      setGreetingOpen(true);
-    }
   }, []);
-
-  const dismissGreeting = () => {
-    setGreetingOpen(false);
-    try {
-      window.localStorage.setItem(getSeasonKey(new Date()), 'dismissed');
-    } catch {
-      // The greeting still dismisses for the current visit when storage is unavailable.
-    }
-  };
 
   if (!active) return null;
 
   return (
-    <>
-      <div className="holiday-snow-layer" aria-hidden="true">
-        {snowflakes.map((flake) => (
-          <span
-            key={flake.id}
-            className="holiday-snowflake"
-            style={{
-              left: flake.left,
-              animationDelay: flake.delay,
-              animationDuration: flake.duration,
-              fontSize: flake.size,
-              opacity: flake.opacity,
-            }}
-          >
-            {flake.id % 3 === 0 ? '✳' : '•'}
-          </span>
-        ))}
-      </div>
-
-      {greetingOpen && (
-        <aside className="holiday-greeting" role="status" aria-label="Holiday greeting">
-          <div className="holiday-greeting-icon"><Gift size={19} strokeWidth={1.8} /></div>
-          <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#9fd7ff]">
-              <Sparkles size={12} /> Season’s greetings
-            </p>
-            <p className="mt-1 text-sm font-semibold leading-5 text-white">Wishing you a joyful holiday season.</p>
-            <p className="mt-1 text-xs leading-5 text-white/65">Warm wishes from everyone at Aeroconsult Ltd.</p>
-          </div>
-          <button type="button" onClick={dismissGreeting} aria-label="Dismiss holiday greeting" className="holiday-greeting-close">
-            <X size={16} />
-          </button>
-        </aside>
-      )}
-    </>
+    <div className="holiday-snow-layer" aria-hidden="true">
+      {fallingDecorations.map((item) => (
+        <span
+          key={item.id}
+          className={`holiday-falling-item holiday-${item.type}`}
+          style={{
+            left: item.left,
+            animationDelay: item.delay,
+            animationDuration: item.duration,
+            fontSize: item.size,
+            opacity: item.opacity,
+          }}
+        >
+          {item.type === 'tree' ? <TreePine size="1em" strokeWidth={1.8} /> : null}
+          {item.type === 'bell' ? <Bell size="1em" strokeWidth={1.8} /> : null}
+          {item.type === 'gift' ? <Gift size="1em" strokeWidth={1.8} /> : null}
+          {item.type === 'hat' ? (
+            <svg viewBox="0 0 32 32" width="1em" height="1em" fill="none" aria-hidden="true">
+              <path d="M6 23.7c1.3-1.2 2.9-1.8 4.8-1.8 4.2 0 6.5-3.2 8.2-8.9.8-2.7 2.6-5.1 5.5-6.4-1.3 6.4.4 11.3 4.2 15.4l-2.1 4.1H8.1L6 23.7Z" fill="#d84b55" />
+              <path d="M5.2 22.3c5.4-2.8 12.7.7 21.8-1.4l3.2 4.3c-8.4 3.1-16.3-1.4-23.8 1.7l-1.2-4.6Z" fill="#fff" />
+              <circle cx="24.7" cy="6.3" r="3.1" fill="#fff" />
+            </svg>
+          ) : null}
+          {item.type === 'snow' ? '\u2744\uFE0E' : null}
+        </span>
+      ))}
+    </div>
   );
 }
 
