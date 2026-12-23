@@ -11,7 +11,7 @@ function SeasonalCelebration() {
       left: `${(index * 43 + 9) % 100}%`,
       delay: `${(index * 1.25) % 10}s`,
       duration: `${12 + ((index * 7) % 13)}s`,
-      size: type === 'snow' ? `${8 + ((index * 5) % 9)}px` : `${12 + ((index * 5) % 7)}px`,
+      size: type === 'snow' ? `${8 + ((index * 5) % 9)}px` : `${9 + ((index * 5) % 6)}px`,
       opacity: type === 'snow' ? 0.7 + ((index * 7) % 25) / 100 : 0.92,
       type,
       symbol: type === 'tree' ? '\u{1F384}' : type === 'bell' ? '\u{1F514}' : type === 'hat' ? '\u{1F385}' : type === 'gift' ? '\u{1F381}' : '\u2744\uFE0E',
