@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Compass,
+  GraduationCap,
   Lightbulb,
   Mouse,
   ShieldCheck,
@@ -32,6 +33,20 @@ const CORE_IDENTITY = [
 ];
 
 const OFFERINGS = [
+  {
+    title: 'Aviation Training Programmes',
+    icon: GraduationCap,
+    text: 'As an NCAA Approved Training Organisation, we offer career-focused programmes in cabin crew, flight dispatch, aircraft maintenance, aviation management, and professional development.',
+    action: 'View our Courses',
+    to: '/courses',
+  },
+  {
+    title: 'Aviation Technical Consultancy',
+    icon: Compass,
+    text: 'We advise aviation and allied organisations across operations, engineering, and management, helping clients improve operational standards, technical readiness, and overall performance.',
+    action: 'Contact Us to discuss your consultancy needs',
+    contact: true,
+  },
   {
     title: 'Technical Type Training',
     icon: Wrench,
@@ -227,19 +242,6 @@ function AboutPage() {
             <div className="h-1 w-24 bg-brand-primary" />
           </div>
 
-          <div className="mb-8 grid gap-5 rounded-2xl border border-slate-100 bg-slate-50 p-6 sm:p-8 lg:grid-cols-2">
-            <article>
-              <h3 className="text-lg font-black text-brand-deep">Aviation Training Programmes</h3>
-              <p className="mt-2 text-sm leading-7 text-slate-600">As an NCAA Approved Training Organisation, we offer career-focused programmes in cabin crew, flight dispatch, aircraft maintenance, aviation management, and professional development.</p>
-              <a href="/courses" className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-[#2095D3] hover:text-[#1A7BB1]">View our Courses <ArrowRight className="h-4 w-4" /></a>
-            </article>
-            <article>
-              <h3 className="text-lg font-black text-brand-deep">Aviation Technical Consultancy</h3>
-              <p className="mt-2 text-sm leading-7 text-slate-600">We advise aviation and allied organisations across operations, engineering, and management, helping clients improve operational standards, technical readiness, and overall performance.</p>
-              <button type="button" onClick={() => window.dispatchEvent(new Event('open_support_chat'))} className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-[#2095D3] hover:text-[#1A7BB1]">Contact Us to discuss your consultancy needs <ArrowRight className="h-4 w-4" /></button>
-            </article>
-          </div>
-
           <div className="grid gap-4 md:grid-cols-2 sm:gap-6">
             {OFFERINGS.map((item) => (
               <article key={item.title} className="rounded-2xl border border-slate-100 bg-slate-50 p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-8">
@@ -248,6 +250,17 @@ function AboutPage() {
                 </div>
                 <h3 className="text-lg font-bold text-brand-deep sm:text-xl">{item.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:mt-3 sm:text-base sm:leading-8">{item.text}</p>
+                {item.action && (
+                  item.contact ? (
+                    <button type="button" onClick={() => window.dispatchEvent(new Event('open_support_chat'))} className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#2095D3] hover:text-[#1A7BB1]">
+                      {item.action} <ArrowRight className="h-4 w-4" />
+                    </button>
+                  ) : (
+                    <a href={item.to} className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#2095D3] hover:text-[#1A7BB1]">
+                      {item.action} <ArrowRight className="h-4 w-4" />
+                    </a>
+                  )
+                )}
               </article>
             ))}
           </div>
