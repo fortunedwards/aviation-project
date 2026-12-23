@@ -86,8 +86,8 @@ const addSenderMetadata = async (messages) => {
     const profile = senderById.get(String(message.senderId));
     return {
       ...message,
-      senderRole: profile?.senderRole || 'student',
-      senderName: profile?.senderName || 'Student',
+      senderRole: profile?.senderRole || null,
+      senderName: profile?.senderName || null,
     };
   });
 };

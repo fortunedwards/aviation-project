@@ -272,8 +272,13 @@ const AdminChatWindow = ({ student }) => {
             const showDateDivider = !previousMessage || getDateKey(previousMessage.time) !== getDateKey(msg.time);
             const role = String(msg.senderRole || '').toLowerCase();
             const participantSenderId = student?.participant_sender_id || student?.id;
-            const isParticipantMessage = participantSenderId && String(msg.senderId) === String(participantSenderId);
-            const isAdminMessage = ['admin', 'manager'].includes(role) || (!isParticipantMessage && role !== 'guest' && role !== 'student');
+            const isParticipantMessage =
+              (participantSenderId && String(msg.senderId) === String(participantSenderId)) ||
+              ['student', 'guest', 'visitor'].includes(role);
+            const isAdminMessage = !isParticipantMessage;
+            const adminSenderName = msg.senderName && !['student', 'guest'].includes(String(msg.senderName).toLowerCase())
+              ? msg.senderName
+              : 'Admin';
             return (
               <React.Fragment key={msg.id || i}>
                 {showDateDivider && (
@@ -291,7 +296,7 @@ const AdminChatWindow = ({ student }) => {
                         : 'rounded-tl-md border-slate-200 bg-white text-slate-700'
                     }`}
                   >
-                    {isAdminMessage && <p className="mb-1 text-[10px] font-bold text-sky-100">{msg.senderName || 'Admin'}</p>}
+                    {isAdminMessage && <p className="mb-1 text-[10px] font-bold text-sky-100">{adminSenderName}</p>}
                     <MessageContent msg={msg} isMine={isAdminMessage} />
                     <div className={`mt-2 flex items-center gap-1 text-[10px] font-semibold ${isAdminMessage ? 'justify-end text-sky-100' : 'justify-start text-slate-400'}`}>
                       <span>{new Date(msg.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
