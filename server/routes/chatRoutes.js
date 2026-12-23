@@ -57,19 +57,6 @@ const getGuestContact = async (roomId, token) => {
   return row;
 };
 
-const getActiveSessionWindow = async (roomId) => {
-  const result = await db.query(
-    `SELECT started_at
-     FROM chat_sessions
-     WHERE room_id = $1 AND active = TRUE
-     ORDER BY started_at DESC
-     LIMIT 1`,
-    [roomId]
-  );
-
-  return result.rows[0] || null;
-};
-
 router.post('/upload', protect, (req, res) => {
   try {
     ensureChatParticipant(req.user.role);
@@ -345,11 +332,6 @@ router.get('/history/:roomId', protect, async (req, res) => {
       roomId: req.params.roomId,
     });
 
-    const activeSession = await getActiveSessionWindow(roomId);
-    if (!activeSession) {
-      return res.json([]);
-    }
-
     const history = await db.query(
       `SELECT m.id::text, m.sender_id::text as "senderId", m.message, m.status,
               m.file_url as "fileUrl", m.file_type as "fileType", m.created_at as "time",
@@ -360,9 +342,8 @@ router.get('/history/:roomId', protect, async (req, res) => {
        LEFT JOIN users u ON u.id = m.sender_id
        LEFT JOIN chat_guest_contacts gc ON gc.guest_sender_id = m.sender_id
        WHERE m.room_id = $1
-         AND m.created_at >= $2
        ORDER BY m.created_at ASC`,
-      [roomId, activeSession.started_at]
+      [roomId]
     );
 
     res.json(history.rows);
