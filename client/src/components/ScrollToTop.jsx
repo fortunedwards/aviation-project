@@ -11,21 +11,21 @@ const routeMeta = {
   '/': {
     title: 'Aeroconsult Aviation School & Consultancy | Aeroconsult Ltd.',
     description:
-      'Aeroconsult Ltd. is an aviation training school and consultancy in Nigeria offering expert courses in airworthiness, maintenance, flight operations, safety, quality management, and more.',
+      'Aeroconsult Ltd. is a leading aviation training and technical consultancy firm in Lagos, Nigeria. Explore cabin crew training, flight dispatcher training, aviation safety training, and aircraft maintenance training.',
     keywords:
-      'Aeroconsult, Aerconsult Aviation, aviation school, aviation training, aviation consultancy, Nigeria aviation training',
+      'Aeroconsult, aviation training in Lagos, cabin crew training in Lagos, flight dispatcher training in Lagos, aviation safety training in Nigeria, maintenance training, aviation consultancy',
   },
   '/about': {
     title: 'About Aeroconsult | Aviation School & Consultancy',
     description:
-      'Learn about Aeroconsult Ltd., a specialist aviation training school and technical consultancy in Nigeria with approved training and quality-focused aviation services.',
-    keywords: 'About Aeroconsult, aviation school, aviation consultancy, Nigeria',
+      'Explore the story, team, and services of Aeroconsult Ltd., an aviation training and consultancy company in Lagos, Nigeria, serving aviation and allied industries.',
+    keywords: 'About Aeroconsult, aviation training and consultancy company in Lagos, aviation consultancy Nigeria',
   },
   '/courses': {
     title: 'Aviation Training Courses | Aeroconsult Ltd.',
     description:
-      'Browse Aeroconsult Ltd. aviation training courses and professional consultancy programs covering airworthiness, maintenance, safety, operations, quality management, and more.',
-    keywords: 'aviation training, aviation school, courses, Aeroconsult',
+      'Browse Aeroconsult Ltd. aviation training courses for aviation careers and the aviation industry, including flight operations, cabin crew, maintenance, safety, and management.',
+    keywords: 'aviation training courses, aviation career, aviation industry, aviation courses in Lagos, Aeroconsult',
   },
   '/register': {
     title: 'Register for Aviation Training | Aeroconsult Ltd.',
@@ -43,7 +43,8 @@ const routeMeta = {
   },
   '/training-calendar': {
     title: 'Training Calendar | Aeroconsult Ltd.',
-    description: 'View upcoming Aeroconsult training dates, programs, and enrollment pathways.',
+    description: 'Explore upcoming aviation training programs, professional training dates, and important academy events at Aeroconsult in Lagos, Nigeria.',
+    keywords: 'aviation training programs, training dates, professional training, aviation calendar, Aeroconsult',
   },
   '/gallery': {
     title: 'Gallery | Aeroconsult Ltd.',

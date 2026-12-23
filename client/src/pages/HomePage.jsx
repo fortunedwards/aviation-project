@@ -204,6 +204,9 @@ function HomePage() {
             <p className="text-lg font-light leading-relaxed text-slate-600">
               We are a leading specialist aviation technical consultancy firm in Nigeria offering services in operations, engineering and management consulting to aviation and allied industries.
             </p>
+            <p className="text-base font-light leading-relaxed text-slate-600">
+              Based in Lagos, we provide aviation training in Lagos, including cabin crew and flight dispatcher training, aviation safety training in Nigeria, and aircraft maintenance training.
+            </p>
             <div className="border-l-8 border-brand-primary bg-slate-50 p-5 shadow-sm sm:p-8">
               <p className="text-base font-semibold italic text-brand-deep sm:text-xl">
                 "Approved by the Nigerian Civil Aviation Authority (NCAA) as an Approved Training Organisation (ATO) with Approval No: ATO/AA/002."

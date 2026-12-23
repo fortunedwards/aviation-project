@@ -54,7 +54,7 @@ export default function PublicTrainingCalendarPage() {
         <CalendarDays className="pointer-events-none absolute right-[30%] top-16 h-7 w-7 text-[#99D2F2]/35" />
         <div className="container-max relative z-10 mx-auto text-center">
           <h1 className="text-3xl font-black tracking-tight text-white sm:text-5xl">Training Calendar</h1>
-          <p className="mx-auto mt-4 max-w-3xl text-sm leading-relaxed text-white/80 sm:mt-5 sm:text-base md:text-lg">Explore upcoming training programs, operational events, and important academy dates.</p>
+          <p className="mx-auto mt-4 max-w-3xl text-sm leading-relaxed text-white/80 sm:mt-5 sm:text-base md:text-lg">Explore upcoming aviation training programs, professional training dates, operational events, and important academy dates.</p>
         </div>
       </section>
 

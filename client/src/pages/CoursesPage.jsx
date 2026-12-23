@@ -168,7 +168,7 @@ function CoursesPage() {
             Explore Our Training Programs
           </h1>
           <p className="mx-auto mt-4 max-w-3xl text-sm leading-relaxed text-white/80 sm:mt-5 sm:text-base md:text-lg">
-            Discover comprehensive training courses designed to elevate your aviation skills.
+            Discover aviation training courses designed to build your aviation career and prepare you for opportunities across the aviation industry.
           </p>
 
           <div className="mx-auto mt-8 flex w-full max-w-4xl flex-col gap-3 rounded-2xl border border-white/10 bg-white/10 p-2.5 backdrop-blur-sm md:mt-10 md:flex-row md:items-center sm:p-3">

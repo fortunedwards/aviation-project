@@ -165,7 +165,7 @@ function AboutPage() {
               </span>
             </h1>
             <p className="max-w-2xl text-base font-light leading-relaxed tracking-wide text-white/90 sm:text-lg md:text-xl lg:text-2xl">
-              Explore our story, our core identity, what we offer and the amazing team that makes us who we are
+              Explore our story, our core identity, what we offer and the amazing team that makes us who we are. Aeroconsult is an aviation training and consultancy company in Lagos serving aviation and allied industries.
             </p>
           </div>
 
