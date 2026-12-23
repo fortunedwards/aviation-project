@@ -52,6 +52,7 @@ const AdminChatWindow = ({ student }) => {
   const [message, setMessage] = useState('');
   const [chatHistory, setChatHistory] = useState([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
+  const [historyError, setHistoryError] = useState('');
   const [uploading, setUploading] = useState(false);
   const [sessionActive, setSessionActive] = useState(false);
   const [preview, setPreview] = useState(null);
@@ -87,8 +88,10 @@ const AdminChatWindow = ({ student }) => {
           headers: { Authorization: `Bearer ${token}` }
         });
         setChatHistory(res.data);
+        setHistoryError('');
       } catch (err) {
         console.error('Error loading chat history', err);
+        setHistoryError('Unable to load this conversation. Please try again.');
       } finally {
         if (isInitialLoad) {
           historyLoadedRef.current = true;
@@ -235,6 +238,11 @@ const AdminChatWindow = ({ student }) => {
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5">
         {loadingHistory ? (
           <div className="min-h-[280px]" aria-hidden="true" />
+        ) : historyError ? (
+          <div className="flex h-full min-h-[280px] flex-col items-center justify-center rounded-[24px] border border-rose-100 bg-white/80 px-6 text-center">
+            <p className="text-base font-bold text-slate-700">Conversation could not be loaded</p>
+            <p className="mt-2 max-w-sm text-sm text-slate-500">{historyError}</p>
+          </div>
         ) : chatHistory.length === 0 ? (
           <div className="flex h-full min-h-[280px] flex-col items-center justify-center rounded-[24px] border border-sky-100 bg-white/80 px-6 text-center">
             <div className="mb-4 rounded-full bg-sky-50 p-4 text-sky-500">

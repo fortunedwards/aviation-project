@@ -57,6 +57,41 @@ const getGuestContact = async (roomId, token) => {
   return row;
 };
 
+const addSenderMetadata = async (messages) => {
+  if (messages.length === 0) return messages;
+  const senderIds = [...new Set(messages.map((message) => String(message.senderId || '')).filter(Boolean))];
+  let senderById = new Map();
+
+  try {
+    const profiles = await db.query(
+      `SELECT id::text AS "senderId", role::text AS "senderRole", full_name AS "senderName"
+       FROM staff_accounts WHERE id::text = ANY($1::text[])
+       UNION ALL
+       SELECT id::text AS "senderId", role::text AS "senderRole", full_name AS "senderName"
+       FROM users WHERE id::text = ANY($1::text[])
+       UNION ALL
+       SELECT id::text AS "senderId", 'student'::text AS "senderRole", email AS "senderName"
+       FROM student_users WHERE id::text = ANY($1::text[])
+       UNION ALL
+       SELECT guest_sender_id::text AS "senderId", 'guest'::text AS "senderRole", guest_name AS "senderName"
+       FROM chat_guest_contacts WHERE guest_sender_id::text = ANY($1::text[])`,
+      [senderIds]
+    );
+    senderById = new Map(profiles.rows.map((profile) => [String(profile.senderId), profile]));
+  } catch (error) {
+    console.warn('Chat sender metadata lookup skipped:', error.message);
+  }
+
+  return messages.map((message) => {
+    const profile = senderById.get(String(message.senderId));
+    return {
+      ...message,
+      senderRole: profile?.senderRole || 'student',
+      senderName: profile?.senderName || 'Student',
+    };
+  });
+};
+
 router.post('/upload', protect, (req, res) => {
   try {
     ensureChatParticipant(req.user.role);
@@ -219,20 +254,15 @@ router.get('/guest/history/:roomId', async (req, res) => {
     const guestContact = await getGuestContact(roomId, guestToken);
 
     const history = await db.query(
-      `SELECT m.id::text, m.sender_id::text as "senderId", m.message, m.status,
-              m.file_url as "fileUrl", m.file_type as "fileType", m.created_at as "time",
-              COALESCE(sa.role::text, u.role::text, 'guest') as "senderRole",
-              COALESCE(sa.full_name, u.full_name, gc.guest_name, 'Guest') as "senderName"
-       FROM messages m
-       LEFT JOIN staff_accounts sa ON sa.id = m.sender_id
-       LEFT JOIN users u ON u.id = m.sender_id
-       LEFT JOIN chat_guest_contacts gc ON gc.guest_sender_id = m.sender_id
-       WHERE m.room_id = $1
-       ORDER BY m.created_at ASC`,
+      `SELECT id::text, sender_id::text as "senderId", message, status,
+              file_url as "fileUrl", file_type as "fileType", created_at as "time"
+       FROM messages
+       WHERE room_id = $1
+       ORDER BY created_at ASC`,
       [roomId]
     );
 
-    res.json(history.rows);
+    res.json(await addSenderMetadata(history.rows));
   } catch (err) {
     console.error(err);
     res.status(err.statusCode || 500).json({ message: err.message || 'Server error fetching guest chat history' });
@@ -333,20 +363,15 @@ router.get('/history/:roomId', protect, async (req, res) => {
     });
 
     const history = await db.query(
-      `SELECT m.id::text, m.sender_id::text as "senderId", m.message, m.status,
-              m.file_url as "fileUrl", m.file_type as "fileType", m.created_at as "time",
-              COALESCE(sa.role::text, u.role::text, 'guest') as "senderRole",
-              COALESCE(sa.full_name, u.full_name, gc.guest_name, 'Guest') as "senderName"
-       FROM messages m
-       LEFT JOIN staff_accounts sa ON sa.id = m.sender_id
-       LEFT JOIN users u ON u.id = m.sender_id
-       LEFT JOIN chat_guest_contacts gc ON gc.guest_sender_id = m.sender_id
-       WHERE m.room_id = $1
-       ORDER BY m.created_at ASC`,
+      `SELECT id::text, sender_id::text as "senderId", message, status,
+              file_url as "fileUrl", file_type as "fileType", created_at as "time"
+       FROM messages
+       WHERE room_id = $1
+       ORDER BY created_at ASC`,
       [roomId]
     );
 
-    res.json(history.rows);
+    res.json(await addSenderMetadata(history.rows));
   } catch (err) {
     console.error(err);
     res.status(err.statusCode || 500).json({ message: err.message || 'Server error fetching chat history' });
@@ -372,8 +397,8 @@ router.get('/unread', protect, async (req, res) => {
         LEFT JOIN chat_room_reads r
           ON r.room_id = m.room_id
          AND r.user_id = $1
-        LEFT JOIN staff_accounts sa ON sa.id = m.sender_id
-        LEFT JOIN users sender_user ON sender_user.id = m.sender_id
+        LEFT JOIN staff_accounts sa ON sa.id::text = m.sender_id::text
+        LEFT JOIN users sender_user ON sender_user.id::text = m.sender_id::text
         WHERE m.sender_id::text != $2
           AND ($3::boolean OR (
             LOWER(COALESCE(sa.role::text, '')) NOT IN ('admin', 'manager')
@@ -545,8 +570,8 @@ router.get('/conversations', protect, async (req, res) => {
           LEFT JOIN chat_room_reads r
             ON r.room_id = cb.room_id
            AND r.user_id = $1
-          LEFT JOIN staff_accounts sa ON sa.id = m.sender_id
-          LEFT JOIN users sender_user ON sender_user.id = m.sender_id
+          LEFT JOIN staff_accounts sa ON sa.id::text = m.sender_id::text
+          LEFT JOIN users sender_user ON sender_user.id::text = m.sender_id::text
           WHERE m.room_id = cb.room_id
             AND m.sender_id::text != $2
             AND LOWER(COALESCE(sa.role::text, '')) NOT IN ('admin', 'manager')
