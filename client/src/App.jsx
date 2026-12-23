@@ -20,6 +20,7 @@ import CoursesPage from './pages/CoursesPage';
 import CourseDetailsPage from './pages/CourseDetailsPage';
 import PublicTrainingCalendarPage from './pages/PublicTrainingCalendarPage';
 import ScrollToTop from './components/ScrollToTop';
+import SeasonalCelebration from './components/SeasonalCelebration';
 import api from './lib/api';
 
 function App() {
@@ -57,6 +58,7 @@ function App() {
       <SocketProvider user={user}>
         <Router>
           <ScrollToTop />
+          <SeasonalCelebration />
           <Routes>
             {/* HOME PAGE */}
             <Route path="/" element={<HomePage />} />
