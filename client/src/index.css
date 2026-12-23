@@ -269,6 +269,7 @@
   top: -2rem;
   display: block;
   line-height: 1;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
   text-shadow: 0 1px 8px rgb(32 149 211 / 25%);
   animation-name: holiday-fall;
   animation-timing-function: linear;
@@ -282,18 +283,15 @@
 }
 
 .holiday-tree {
-  color: #16855c;
-  filter: drop-shadow(0 1px 4px rgb(16 83 63 / 25%));
+  filter: drop-shadow(0 2px 5px rgb(16 83 63 / 40%));
 }
 
 .holiday-bell {
-  color: #e9b64f;
-  filter: drop-shadow(0 1px 4px rgb(127 83 15 / 25%));
+  filter: drop-shadow(0 2px 5px rgb(127 83 15 / 40%));
 }
 
 .holiday-gift {
-  color: #d84b55;
-  filter: drop-shadow(0 1px 4px rgb(127 28 38 / 25%));
+  filter: drop-shadow(0 2px 5px rgb(127 28 38 / 40%));
 }
 
 .holiday-hat {
