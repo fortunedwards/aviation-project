@@ -47,6 +47,21 @@ const MessageContent = ({ msg, isMine }) => {
   return <p className="text-sm leading-relaxed">{msg.message}</p>;
 };
 
+const getDateKey = (value) => {
+  const date = new Date(value);
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+};
+
+const getDateLabel = (value) => {
+  const date = new Date(value);
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  if (getDateKey(date) === getDateKey(today)) return 'Today';
+  if (getDateKey(date) === getDateKey(yesterday)) return 'Yesterday';
+  return date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+};
+
 const AdminChatWindow = ({ student }) => {
   const { socket } = useSocket();
   const [message, setMessage] = useState('');
@@ -253,24 +268,38 @@ const AdminChatWindow = ({ student }) => {
           </div>
         ) : (
           chatHistory.map((msg, i) => {
-            const isAdminMessage = ['admin', 'manager'].includes(String(msg.senderRole || '').toLowerCase());
+            const previousMessage = chatHistory[i - 1];
+            const showDateDivider = !previousMessage || getDateKey(previousMessage.time) !== getDateKey(msg.time);
+            const role = String(msg.senderRole || '').toLowerCase();
+            const participantSenderId = student?.participant_sender_id || student?.id;
+            const isParticipantMessage = participantSenderId && String(msg.senderId) === String(participantSenderId);
+            const isAdminMessage = ['admin', 'manager'].includes(role) || (!isParticipantMessage && role !== 'guest' && role !== 'student');
             return (
-              <div key={msg.id || i} className={`flex ${isAdminMessage ? 'justify-end' : 'justify-start'}`}>
-                <div
-                  className={`max-w-[86%] rounded-2xl border px-4 py-3 shadow-sm ${
-                    isAdminMessage
-                      ? 'rounded-tr-md border-sky-400/30 bg-[#2095D3] text-white'
-                      : 'rounded-tl-md border-slate-200 bg-white text-slate-700'
-                  }`}
-                >
-                  {isAdminMessage && <p className="mb-1 text-[10px] font-bold text-sky-100">{msg.senderName || 'Admin'}</p>}
-                  <MessageContent msg={msg} isMine={isAdminMessage} />
-                  <div className={`mt-2 flex items-center gap-1 text-[10px] font-semibold ${isAdminMessage ? 'justify-end text-sky-100' : 'justify-start text-slate-400'}`}>
-                    <span>{new Date(msg.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                    <MessageStatus status={msg.status} isMine={isAdminMessage} />
+              <React.Fragment key={msg.id || i}>
+                {showDateDivider && (
+                  <div className="flex justify-center py-1">
+                    <span className="rounded-full border border-sky-100 bg-white/90 px-3 py-1 text-[10px] font-bold text-slate-500 shadow-sm">
+                      {getDateLabel(msg.time)}
+                    </span>
+                  </div>
+                )}
+                <div className={`flex ${isAdminMessage ? 'justify-end' : 'justify-start'}`}>
+                  <div
+                    className={`max-w-[86%] rounded-2xl border px-4 py-3 shadow-sm ${
+                      isAdminMessage
+                        ? 'rounded-tr-md border-sky-400/30 bg-[#2095D3] text-white'
+                        : 'rounded-tl-md border-slate-200 bg-white text-slate-700'
+                    }`}
+                  >
+                    {isAdminMessage && <p className="mb-1 text-[10px] font-bold text-sky-100">{msg.senderName || 'Admin'}</p>}
+                    <MessageContent msg={msg} isMine={isAdminMessage} />
+                    <div className={`mt-2 flex items-center gap-1 text-[10px] font-semibold ${isAdminMessage ? 'justify-end text-sky-100' : 'justify-start text-slate-400'}`}>
+                      <span>{new Date(msg.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                      <MessageStatus status={msg.status} isMine={isAdminMessage} />
+                    </div>
                   </div>
                 </div>
-              </div>
+              </React.Fragment>
             );
           })
         )}

@@ -492,6 +492,7 @@ router.get('/conversations', protect, async (req, res) => {
           SELECT
             'student'::text AS conversation_type,
             su.id::text AS student_user_id,
+            su.id::text AS participant_sender_id,
             a.id::text AS application_id,
             CONCAT('chat_', su.id::text) AS room_id,
             a.surname,
@@ -511,6 +512,7 @@ router.get('/conversations', protect, async (req, res) => {
           SELECT
             'guest'::text AS conversation_type,
             gc.linked_student_user_id::text AS student_user_id,
+            gc.guest_sender_id::text AS participant_sender_id,
             a.id::text AS application_id,
             gc.room_id,
             SPLIT_PART(gc.guest_name, ' ', 1) AS surname,
@@ -535,6 +537,7 @@ router.get('/conversations', protect, async (req, res) => {
         SELECT
           cb.conversation_type,
           cb.student_user_id,
+          cb.participant_sender_id,
           cb.application_id,
           cb.room_id,
           cb.surname,

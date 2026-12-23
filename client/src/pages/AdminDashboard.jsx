@@ -243,6 +243,7 @@ const AdminDashboard = ({ logout }) => {
   const selectedStudent = selectedConversation
     ? {
         id: selectedConversation.student_user_id,
+        participant_sender_id: selectedConversation.participant_sender_id,
         room_id: selectedConversation.room_id,
         surname: selectedConversation.surname,
         other_names: selectedConversation.other_names,
