@@ -485,20 +485,22 @@ const ChatWidget = ({ user }) => {
                 ) : (
                   chatHistory.map((msg, i) => {
                     const isMine = String(msg.senderId) === mySenderId;
+                    const isAdminMessage = ['admin', 'manager'].includes(String(msg.senderRole || '').toLowerCase());
                     return (
-                      <div key={msg.id || i} className={`flex w-[85%] items-start gap-3 ${isMine ? 'self-end flex-row-reverse' : ''}`}>
-                        {!isMine && (
+                      <div key={msg.id || i} className={`flex w-[85%] items-start gap-3 ${isAdminMessage ? '' : 'self-end flex-row-reverse'}`}>
+                        {isAdminMessage && (
                           <div className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#2B2A4C]">
                             <Bot size={12} className="text-white" strokeWidth={2.2} />
                           </div>
                         )}
                         <div
                           className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                            isMine ? 'rounded-tr-sm bg-[#2B2A4C] text-white' : 'rounded-tl-sm bg-[#99D2F2] text-[#2B2A4C]'
+                            isAdminMessage ? 'rounded-tr-sm bg-[#2095D3] text-white' : 'rounded-tl-sm bg-[#99D2F2] text-[#2B2A4C]'
                           }`}
                         >
-                          <MessageContent msg={msg} isMine={isMine} />
-                          <p className={`mt-1 flex items-center gap-0.5 text-[9px] opacity-60 ${isMine ? 'justify-end' : 'justify-start'}`}>
+                          {isAdminMessage && <p className="mb-1 text-[9px] font-bold text-sky-100">Aeroconsult Support</p>}
+                          <MessageContent msg={msg} isMine={isAdminMessage} />
+                          <p className={`mt-1 flex items-center gap-0.5 text-[9px] opacity-60 ${isAdminMessage ? 'justify-start' : 'justify-end'}`}>
                             {new Date(msg.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             {isMine && <MessageStatus status={msg.status} />}
                           </p>

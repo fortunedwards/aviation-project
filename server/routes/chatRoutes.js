@@ -232,10 +232,16 @@ router.get('/guest/history/:roomId', async (req, res) => {
     const guestContact = await getGuestContact(roomId, guestToken);
 
     const history = await db.query(
-      `SELECT id::text, sender_id::text as "senderId", message, status, file_url as "fileUrl", file_type as "fileType", created_at as "time"
-       FROM messages
-       WHERE room_id = $1
-       ORDER BY created_at ASC`,
+      `SELECT m.id::text, m.sender_id::text as "senderId", m.message, m.status,
+              m.file_url as "fileUrl", m.file_type as "fileType", m.created_at as "time",
+              COALESCE(sa.role::text, u.role::text, 'guest') as "senderRole",
+              COALESCE(sa.full_name, u.full_name, gc.guest_name, 'Guest') as "senderName"
+       FROM messages m
+       LEFT JOIN staff_accounts sa ON sa.id = m.sender_id
+       LEFT JOIN users u ON u.id = m.sender_id
+       LEFT JOIN chat_guest_contacts gc ON gc.guest_sender_id = m.sender_id
+       WHERE m.room_id = $1
+       ORDER BY m.created_at ASC`,
       [roomId]
     );
 
@@ -314,6 +320,8 @@ router.post('/guest/send', async (req, res) => {
       room: roomId,
       time: result.rows[0].created_at,
       status: 'sent',
+      senderRole: 'guest',
+      senderName: guestContact.guest_name,
     };
 
     const io = req.app.get('io');
@@ -343,11 +351,17 @@ router.get('/history/:roomId', protect, async (req, res) => {
     }
 
     const history = await db.query(
-      `SELECT id::text, sender_id::text as "senderId", message, status, file_url as "fileUrl", file_type as "fileType", created_at as "time"
-       FROM messages
-       WHERE room_id = $1
-         AND created_at >= $2
-       ORDER BY created_at ASC`,
+      `SELECT m.id::text, m.sender_id::text as "senderId", m.message, m.status,
+              m.file_url as "fileUrl", m.file_type as "fileType", m.created_at as "time",
+              COALESCE(sa.role::text, u.role::text, 'guest') as "senderRole",
+              COALESCE(sa.full_name, u.full_name, gc.guest_name, 'Guest') as "senderName"
+       FROM messages m
+       LEFT JOIN staff_accounts sa ON sa.id = m.sender_id
+       LEFT JOIN users u ON u.id = m.sender_id
+       LEFT JOIN chat_guest_contacts gc ON gc.guest_sender_id = m.sender_id
+       WHERE m.room_id = $1
+         AND m.created_at >= $2
+       ORDER BY m.created_at ASC`,
       [roomId, activeSession.started_at]
     );
 
@@ -365,28 +379,36 @@ router.get('/unread', protect, async (req, res) => {
     const userId = String(req.user.id);
     const role = req.user.role;
     const isStudent = isStudentRole(role);
+    const isAdmin = isAdminRole(role);
+    const readMarker = isAdmin ? '__all_admins__' : userId;
 
     const result = await db.query(
       `
         SELECT
           m.room_id as "roomId",
-          COUNT(*)::int as count
+          COUNT(DISTINCT m.id)::int as count
         FROM messages m
         LEFT JOIN chat_room_reads r
           ON r.room_id = m.room_id
          AND r.user_id = $1
-        WHERE m.sender_id::text != $1
+        LEFT JOIN staff_accounts sa ON sa.id = m.sender_id
+        LEFT JOIN users sender_user ON sender_user.id = m.sender_id
+        WHERE m.sender_id::text != $2
+          AND ($3::boolean OR (
+            LOWER(COALESCE(sa.role::text, '')) NOT IN ('admin', 'manager')
+            AND LOWER(COALESCE(sender_user.role::text, '')) NOT IN ('admin', 'manager')
+          ))
           AND (
             r.last_read_at IS NULL
             OR m.created_at > r.last_read_at
           )
           AND (
-            ($2::boolean = true AND m.room_id = $3)
-            OR ($2::boolean = false)
+            ($4::boolean = true AND m.room_id = $5)
+            OR ($4::boolean = false)
           )
         GROUP BY m.room_id
       `,
-      [userId, isStudent, `chat_${userId}`]
+      [readMarker, userId, isStudent, isStudent, `chat_${userId}`]
     );
 
     const counts = {};
@@ -409,6 +431,7 @@ router.post('/read/:roomId', protect, async (req, res) => {
       roomId: req.params.roomId,
     });
 
+    const readMarker = isAdminRole(req.user.role) ? '__all_admins__' : String(req.user.id);
     await db.query(
       `
         INSERT INTO chat_room_reads (room_id, user_id, last_read_at)
@@ -416,7 +439,7 @@ router.post('/read/:roomId', protect, async (req, res) => {
         ON CONFLICT (room_id, user_id)
         DO UPDATE SET last_read_at = EXCLUDED.last_read_at
       `,
-      [roomId, String(req.user.id)]
+      [roomId, readMarker]
     );
 
     res.json({ success: true });
@@ -456,6 +479,7 @@ router.get('/conversations', protect, async (req, res) => {
     }
 
     const adminUserId = String(req.user.id);
+    const adminReadMarker = '__all_admins__';
     const result = await db.query(
       `
         WITH student_conversations AS (
@@ -534,14 +558,18 @@ router.get('/conversations', protect, async (req, res) => {
           ORDER BY m.created_at DESC
           LIMIT 1
         ) lm ON TRUE
-        LEFT JOIN LATERAL (
-          SELECT COUNT(*) AS unread_count
+          LEFT JOIN LATERAL (
+          SELECT COUNT(DISTINCT m.id) AS unread_count
           FROM messages m
           LEFT JOIN chat_room_reads r
             ON r.room_id = cb.room_id
            AND r.user_id = $1
+          LEFT JOIN staff_accounts sa ON sa.id = m.sender_id
+          LEFT JOIN users sender_user ON sender_user.id = m.sender_id
           WHERE m.room_id = cb.room_id
-            AND m.sender_id::text != $1
+            AND m.sender_id::text != $2
+            AND LOWER(COALESCE(sa.role::text, '')) NOT IN ('admin', 'manager')
+            AND LOWER(COALESCE(sender_user.role::text, '')) NOT IN ('admin', 'manager')
             AND (r.last_read_at IS NULL OR m.created_at > r.last_read_at)
         ) unread ON TRUE
         LEFT JOIN LATERAL (
@@ -554,7 +582,7 @@ router.get('/conversations', protect, async (req, res) => {
         ORDER BY
           COALESCE(lm.created_at, cs.started_at, CURRENT_TIMESTAMP - INTERVAL '100 years') DESC
       `,
-      [adminUserId]
+      [adminReadMarker, adminUserId]
     );
 
     res.json({ success: true, data: result.rows });

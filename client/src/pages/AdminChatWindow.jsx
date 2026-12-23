@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import api from '../lib/api';
-import { Send, Loader2, Check, CheckCheck, Paperclip, FileText, X, MessageSquareMore } from 'lucide-react';
+import { Send, Check, CheckCheck, Paperclip, FileText, X, MessageSquareMore } from 'lucide-react';
 import { useSocket } from '../components/SocketContext';
 
 const MessageStatus = ({ status, isMine }) => {
@@ -47,7 +47,7 @@ const MessageContent = ({ msg, isMine }) => {
   return <p className="text-sm leading-relaxed">{msg.message}</p>;
 };
 
-const AdminChatWindow = ({ student, adminId }) => {
+const AdminChatWindow = ({ student }) => {
   const { socket } = useSocket();
   const [message, setMessage] = useState('');
   const [chatHistory, setChatHistory] = useState([]);
@@ -58,6 +58,7 @@ const AdminChatWindow = ({ student, adminId }) => {
   const scrollRef = useRef();
   const joinedRoomRef = useRef(null);
   const fileInputRef = useRef();
+  const historyLoadedRef = useRef(false);
 
   const roomId = student?.room_id || `chat_${student?.id}`;
   const studentName = `${student?.surname || ''} ${student?.other_names || ''}`.trim() || student?.email || 'Contact';
@@ -75,8 +76,11 @@ const AdminChatWindow = ({ student, adminId }) => {
   };
 
   useEffect(() => {
+    historyLoadedRef.current = false;
+    setChatHistory([]);
     const fetchHistory = async () => {
-      setLoadingHistory(true);
+      const isInitialLoad = !historyLoadedRef.current;
+      if (isInitialLoad) setLoadingHistory(true);
       try {
         const token = localStorage.getItem('token');
         const res = await api.get(`/api/chat/history/${roomId}`, {
@@ -86,7 +90,10 @@ const AdminChatWindow = ({ student, adminId }) => {
       } catch (err) {
         console.error('Error loading chat history', err);
       } finally {
-        setLoadingHistory(false);
+        if (isInitialLoad) {
+          historyLoadedRef.current = true;
+          setLoadingHistory(false);
+        }
       }
     };
 
@@ -227,10 +234,7 @@ const AdminChatWindow = ({ student, adminId }) => {
 
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5">
         {loadingHistory ? (
-          <div className="flex h-full min-h-[280px] flex-col items-center justify-center text-slate-400">
-            <Loader2 className="mb-2 animate-spin" size={24} />
-            <p className="text-xs font-bold uppercase tracking-[0.24em] text-slate-500">Loading history</p>
-          </div>
+          <div className="min-h-[280px]" aria-hidden="true" />
         ) : chatHistory.length === 0 ? (
           <div className="flex h-full min-h-[280px] flex-col items-center justify-center rounded-[24px] border border-sky-100 bg-white/80 px-6 text-center">
             <div className="mb-4 rounded-full bg-sky-50 p-4 text-sky-500">
@@ -241,20 +245,21 @@ const AdminChatWindow = ({ student, adminId }) => {
           </div>
         ) : (
           chatHistory.map((msg, i) => {
-            const isMine = msg.senderId === adminId;
+            const isAdminMessage = ['admin', 'manager'].includes(String(msg.senderRole || '').toLowerCase());
             return (
-              <div key={msg.id || i} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
+              <div key={msg.id || i} className={`flex ${isAdminMessage ? 'justify-end' : 'justify-start'}`}>
                 <div
                   className={`max-w-[86%] rounded-2xl border px-4 py-3 shadow-sm ${
-                    isMine
+                    isAdminMessage
                       ? 'rounded-tr-md border-sky-400/30 bg-[#2095D3] text-white'
                       : 'rounded-tl-md border-slate-200 bg-white text-slate-700'
                   }`}
                 >
-                  <MessageContent msg={msg} isMine={isMine} />
-                  <div className={`mt-2 flex items-center gap-1 text-[10px] font-semibold ${isMine ? 'justify-end text-sky-100' : 'justify-start text-slate-400'}`}>
+                  {isAdminMessage && <p className="mb-1 text-[10px] font-bold text-sky-100">{msg.senderName || 'Admin'}</p>}
+                  <MessageContent msg={msg} isMine={isAdminMessage} />
+                  <div className={`mt-2 flex items-center gap-1 text-[10px] font-semibold ${isAdminMessage ? 'justify-end text-sky-100' : 'justify-start text-slate-400'}`}>
                     <span>{new Date(msg.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                    <MessageStatus status={msg.status} isMine={isMine} />
+                    <MessageStatus status={msg.status} isMine={isAdminMessage} />
                   </div>
                 </div>
               </div>

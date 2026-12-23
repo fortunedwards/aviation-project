@@ -203,6 +203,24 @@ io.on('connection', (socket) => {
 
       const messageId = result.rows[0].id.toString();
       const createdAt = result.rows[0].created_at;
+      const senderProfile = await db.query(
+        `SELECT full_name FROM staff_accounts WHERE id = $1
+         UNION ALL
+         SELECT full_name FROM users WHERE id = $1
+         LIMIT 1`,
+        [senderId]
+      );
+      const senderName = senderProfile.rows[0]?.full_name || (senderIsAdmin ? 'Admin' : 'Student');
+
+      if (senderIsAdmin) {
+        await db.query(
+          `INSERT INTO chat_room_reads (room_id, user_id, last_read_at)
+           VALUES ($1, '__all_admins__', CURRENT_TIMESTAMP)
+           ON CONFLICT (room_id, user_id)
+           DO UPDATE SET last_read_at = EXCLUDED.last_read_at`,
+          [roomId]
+        );
+      }
 
       io.to(roomId).emit('receive_message', {
         id: messageId,
@@ -213,6 +231,8 @@ io.on('connection', (socket) => {
         room: roomId,
         time: createdAt,
         status,
+        senderRole: socket.user.role,
+        senderName,
       });
 
       if (receiverInRoom) {
